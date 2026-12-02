@@ -17,7 +17,7 @@ export plot_molecule!, animated_molecule_mode!, traced_molecule_mode!
 
 ustrip_point(pos::AbstractVector) = Point3f(ustrip.(pos))
 to_points(positions::AbstractVector) = positions
-to_points(positions::AbstractMatrix) = eachcol(positions)
+to_points(positions::AbstractMatrix) = collect.(eachcol(positions))
 
 function to_points(positions::Observable)
     pts = Observable.(to_points(positions[]))
@@ -166,6 +166,7 @@ function plot_molecule!(ax, system::AtomicSystem, positions ;
     bond_radius = uconvert(u, bond_radius)
 
     pts = to_points(positions)
+    atom_radius = convert.(Observable, atom_radius)
 
     for (pt, atom, rad) in zip(pts, system, atom_radius)
         mesh!(ax, @lift(Sphere(ustrip_point($pt), ustrip(u, $rad))) ;
